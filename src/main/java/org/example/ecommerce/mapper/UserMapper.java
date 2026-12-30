@@ -1,49 +1,37 @@
 package org.example.ecommerce.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.example.ecommerce.entity.User;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.BeanPropertyRowMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
 import org.springframework.util.DigestUtils;
 
-@Repository
-public class UserMapper {
+public interface UserMapper extends BaseMapper<User> {
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
-
-    public User getUserByUsername(String username) {
-        String sql = "select * from users where username=?";
-        try{
-            return jdbcTemplate.queryForObject(sql, new BeanPropertyRowMapper<>(User.class), username);
-        }
-        catch(Exception e){
-            return null;
-        }
+    default User getUserByUsername(String username) {
+        return selectOne(Wrappers.<User>lambdaQuery().eq(User::getUsername, username));
     }
 
-    public int registerUser(String username, String password){
-        String encryptedPassword = DigestUtils.md5DigestAsHex(password.getBytes());
-        String sql = "insert into users(username, password) values(?,?)";
-
-        return jdbcTemplate.update(sql,username,encryptedPassword);
+    // 注册
+    default int registerUser(String username, String password){
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(md5(password));
+        return insert(user);
     }
 
-    public User logIn(String username, String password){
-        String encryptedPassword = DigestUtils.md5DigestAsHex(password.getBytes());
-        String sql = "select * from users where username = ? and password = ?";
-        try{
-            return jdbcTemplate.queryForObject(sql, new BeanPropertyRowMapper<>(User.class), username, encryptedPassword);
-        }
-        catch(Exception e){
-            return null;
-        }
+    default User logIn(String username, String password){
+        return selectOne(Wrappers.<User>lambdaQuery()
+                .eq(User::getUsername, username)
+                .eq(User::getPassword, md5(password)));
     }
 
-    public int updatePassword(String username, String newpassword){
-        String encryptedPassword = DigestUtils.md5DigestAsHex(newpassword.getBytes());
-        String sql = "update users set password = ? where username = ?";
-        return jdbcTemplate.update(sql,encryptedPassword,username);
+    default int updatePassword(String username, String newpassword){
+        return update(null, Wrappers.<User>lambdaUpdate()
+                .set(User::getPassword, md5(newpassword))
+                .eq(User::getUsername, username));
+    }
+
+    private static String md5(String raw){
+        return DigestUtils.md5DigestAsHex(raw.getBytes());
     }
 }

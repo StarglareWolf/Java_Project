@@ -56,4 +56,4 @@ TodoController 层面
 
 待办事项编号是逐步递增的，并不是每次都从 1 开始，因此需要进行增删查改时，最好先通过 list 查看自己的已有事项的 id,不要错看成 user_id
 
-没有使用 mybatis-plus,而是使用 springboot 自带的 jdbcTemplate
+使用 mybatis-plus

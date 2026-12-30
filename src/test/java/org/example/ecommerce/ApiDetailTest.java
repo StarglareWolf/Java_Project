@@ -1,8 +1,6 @@
 package org.example.ecommerce;
 
-import jakarta.servlet.http.HttpSession;
 import org.example.ecommerce.SelfDefineException.InformationException;
-import org.example.ecommerce.controller.TodoController;
 import org.example.ecommerce.mapper.TodoMapper;
 import org.example.ecommerce.mapper.UserMapper;
 import org.example.ecommerce.entity.User;
@@ -81,7 +79,7 @@ public class ApiDetailTest {
         // 更改状态测试
         todoMapper.finishTodo(test_todo.getId());
         test_todo = todoMapper.selectTodo(test_todo.getId());
-        assertFalse(!test_todo.getIs_done(), "状态更改异常");
+        assertFalse(!test_todo.getIsDone(), "状态更改异常");
         System.out.println("状态更改成功!");
 
         // 删除待办测试

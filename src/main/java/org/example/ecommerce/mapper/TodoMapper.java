@@ -1,71 +1,61 @@
 package org.example.ecommerce.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.example.ecommerce.SelfDefineException.InformationException;
 import org.example.ecommerce.entity.Todo;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.BeanPropertyRowMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
-public class TodoMapper {
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
-
+public interface TodoMapper extends BaseMapper<Todo> {
     // 创建待办
-    public int createTodo(Integer userId, String title, String content){
-        String sql = "insert into todolist(user_id, title, content) values(?,?,?)";
-        return jdbcTemplate.update(sql,userId, title, content);
+    default int createTodo(Integer userId, String title, String content){
+        Todo todo = new Todo();
+        todo.setUserId(userId);
+        todo.setTitle(title);
+        todo.setContent(content);
+        todo.setIsDone(false);
+        return insert(todo);
     }
 
     // 罗列待办
-    public List<Todo> listTodo(Integer userId){
-        String sql = "select * from todolist where user_id = ?";
-        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(Todo.class), userId);
+    default List<Todo> listTodo(Integer userId){
+        return selectList(Wrappers.<Todo>lambdaQuery().eq(Todo::getUserId, userId));
     }
 
     // 查询待办
-    public Todo selectTodo(Integer id){
-        String sql = "select * from todolist where id = ? ";
-        try{
-            return jdbcTemplate.queryForObject(sql, new BeanPropertyRowMapper<>(Todo.class), id);
-        }
-        catch(Exception e){
-            throw new InformationException("不可访问他人信息!");
-        }
+    default Todo selectTodo(Integer id){
+       if(id == null){
+           throw new InformationException("不可访问他人信息!");
+       }
+       Todo todo = selectById(id);
+       if(todo == null){
+           throw new InformationException("不可访问他人信息!");
+       }
+       return todo;
     }
 
     // 查询待办状态
-    public int finishTodo(Integer id){
-        String sql = "update todolist set is_done = 1 where id = ?";
-        try {
-            return jdbcTemplate.update(sql, id);
-        }
-        catch(Exception e){
-            throw new InformationException("不可访问他人信息!");
-        }
+    default int finishTodo(Integer id){
+        return update(null, Wrappers.<Todo>lambdaUpdate()
+                .set(Todo::getIsDone, true)
+                .eq(Todo::getId, id));
     }
 
     // 删除待办
-    public int deleteTodo(Integer id){
-        String sql = "delete from todolist where id = ?";
-        try {
-            return jdbcTemplate.update(sql, id);
-        }
-        catch(Exception e){
-            throw new InformationException("不可访问他人信息!");
-        }
+    default int deleteTodo(Integer id){
+       return id == null ? 0 : deleteById(id);
     }
 
-    public int updateTitle(Integer id, String title){
-        String sql = "update todolist set title = ? where id = ?";
-        return jdbcTemplate.update(sql,title,id);
+    default int updateTitle(Integer id, String title){
+       return update(null, Wrappers.<Todo>lambdaUpdate()
+               .set(Todo::getTitle, title)
+               .eq(Todo::getId, id));
     }
 
-    public int updateContent(Integer id, String content){
-        String sql = "update todolist set content = ? where id = ?";
-        return jdbcTemplate.update(sql,content,id);
+    default int updateContent(Integer id, String content){
+        return update(null, Wrappers.<Todo>lambdaUpdate()
+                .set(Todo::getContent, content)
+                .eq(Todo::getId, id));
     }
 }

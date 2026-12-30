@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+// restfor用法 put/delete 比较少，基本用 post
 @RestController
 @RequestMapping("/api")        // https://localhost:8080/api
 @ResponseBody
@@ -23,7 +24,7 @@ public class UserController {
         if(username == null || password == null || username.trim().isEmpty() || password.trim().isEmpty()) throw new InformationException("用户名和密码不能为空!");
 
         User existUser = userMapper.getUserByUsername(username);
-        if(existUser != null) throw new InformationException("该用户已经存在,注册失败!");
+        if(existUser != null) throw new InformationException("该用户已经存在,注册失败!");  // 可读性差，if判定一个异常情况判断注册失败或者成功
 
         int rows = userMapper.registerUser(username, password);
         if(rows > 0){
