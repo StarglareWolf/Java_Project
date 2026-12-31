@@ -3,6 +3,8 @@ package org.example.ecommerce.SelfDefineException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.HashMap;
@@ -35,4 +37,12 @@ public class GlobalException {
         result.put("msg", "系统开小差了，请稍后再试。");
         return result;
     }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class})
+    public Map<String, Object> handleBadRequest(Exception e) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("msg", "请求体格式错误，请发送合法 JSON!");
+        return result;
+    }
+
 }

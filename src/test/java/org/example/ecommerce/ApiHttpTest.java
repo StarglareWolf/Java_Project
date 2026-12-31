@@ -4,15 +4,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-
-
-// 这个测试主要用来测没有登录时的操作以及简单的注册登录测试
 @SpringBootTest
 @AutoConfigureMockMvc
 public class ApiHttpTest{
@@ -24,32 +22,37 @@ public class ApiHttpTest{
     public void Test()throws Exception {
 
         // 非登录状态下访问各种信息
-        mockMvc.perform(get("/api/todo/list"))
+        mockMvc.perform(post("/api/todo/list"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("请登录后访问!"))
                 .andDo(result -> System.out.println("未登录不可访问信息通过!,返回内容: " + result.getResponse().getContentAsString()));
 
-        mockMvc.perform(get("/api/todo/select?id=1"))
+        mockMvc.perform(post("/api/todo/select")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"id\":1}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("请登录后查询!"))
                 .andDo(result -> System.out.println("未登录不可访问信息通过!,返回内容: " + result.getResponse().getContentAsString()));
 
-        mockMvc.perform(get("/api/todo/finish?id=1"))
+        mockMvc.perform(post("/api/todo/finish")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"id\":1}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("请登录后操作!"))
                 .andDo(result -> System.out.println("未登录不可访问信息通过!,返回内容: " + result.getResponse().getContentAsString()));
 
-        mockMvc.perform(get("/api/todo/delete?id=1"))
+        mockMvc.perform(post("/api/todo/delete")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"id\":1}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("请登录后操作!"))
                 .andDo(result -> System.out.println("未登录不可访问信息通过!,返回内容: " + result.getResponse().getContentAsString()));
 
-        mockMvc.perform(get("/api/todo/add"))
+        mockMvc.perform(post("/api/todo/add")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"t\",\"content\":\"c\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("请登录后查询!"))
                 .andDo(result -> System.out.println("未登录不可访问信息通过!,返回内容: " + result.getResponse().getContentAsString()));
 
-        mockMvc.perform(get("/api/todo/delete?id=1"))
+        mockMvc.perform(post("/api/todo/delete")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"id\":1}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("请登录后操作!"))
                 .andDo(result -> System.out.println("未登录不可访问信息通过!,返回内容: " + result.getResponse().getContentAsString()));
@@ -57,50 +60,61 @@ public class ApiHttpTest{
         // 注册测试
         String randomName = RandomStr.RandomString(6);
         String randomPassword = RandomStr.RandomString(6);
-        mockMvc.perform(get("/api/register?").param("username", randomName).param("password", randomPassword))
+        mockMvc.perform(post("/api/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + randomName + "\",\"password\":\"" + randomPassword + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("注册成功!"))
                 .andDo(result -> System.out.println("注册测试通过!,返回内容: " + result.getResponse().getContentAsString()));
 
         // 重复注册测试
-        mockMvc.perform(get("/api/register?").param("username", randomName).param("password", randomPassword))
+        mockMvc.perform(post("/api/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + randomName + "\",\"password\":\"" + randomPassword + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("该用户已经存在,注册失败!"))
                 .andDo(result -> System.out.println("重复注册测试通过!,返回内容: " + result.getResponse().getContentAsString()));
 
         // 登录测试
-        mockMvc.perform(get("/api/login?").param("username", randomName).param("password", randomPassword))
+        mockMvc.perform(post("/api/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + randomName + "\",\"password\":\"" + randomPassword + "\"}"))
                 .andExpect(status().isOk())
                 .andDo(result -> System.out.println("存在账户后登录成功,返回内容: " + result.getResponse().getContentAsString()));
 
         // 修改密码测试
-        mockMvc.perform(get("/api/update?").param("username", randomName).param("password", randomPassword).param("newpassword", randomPassword + "test"))
+        mockMvc.perform(post("/api/update")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + randomName + "\",\"password\":\"" + randomPassword + "\",\"newpassword\":\"" + randomPassword + "test\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("密码修改完成!"))
                 .andDo(result -> System.out.println("更改密码测试通过,返回内容: " + result.getResponse().getContentAsString()));
         randomPassword += "test";
 
         // 输入错误测试
-        mockMvc.perform(get("/api/login?username=no_test&password=test_password"))
+        mockMvc.perform(post("/api/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"no_test\",\"password\":\"test_password\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("用户名或密码错误,登录失败!"))
                 .andDo(result -> System.out.println("登录失败通过,返回内容: " + result.getResponse().getContentAsString()));
 
         // 没有注册就登录测试
-        mockMvc.perform(get("/api/update?username=no_such_test&password=test_password"))
+        mockMvc.perform(post("/api/update")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"no_such_test\",\"password\":\"test_password\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("不存在该用户或用户名/密码错误!"))
                 .andDo(result -> System.out.println("试图更改其他人账号失败通过,返回内容: " + result.getResponse().getContentAsString()));
 
-
-
         // 退出登录测试
-        mockMvc.perform(get("/api/logout"))
+        mockMvc.perform(post("/api/logout"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("退出成功!若需访问内容请重新登录!"))
                 .andDo(result -> System.out.println("存在账户后登录成功,返回内容: " + result.getResponse().getContentAsString()));
     }
 }
+
 
 
     /*MockMvc 的适用场景

@@ -1,60 +1,389 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>todolist可视化页面</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-soft: #eef2ff;
+            --accent: #06b6d4;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --danger: #e11d48;
+            --danger-soft: #fff1f2;
+            --warn-bg: #fffbeb;
+            --warn-border: #fde68a;
+            --warn-text: #92400e;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --card-bg: rgba(255, 255, 255, 0.94);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 46%, #ecfeff 100%);
+            padding: 36px 20px 52px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(76px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            width: 380px;
+            height: 380px;
+            background: #c7d2fe;
+            top: -160px;
+            left: -120px;
+        }
+
+        body::after {
+            width: 340px;
+            height: 340px;
+            background: #a5f3fc;
+            bottom: -160px;
+            right: -100px;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .header .brand {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            box-shadow: 0 12px 26px rgba(79, 70, 229, 0.26);
+        }
+
+        .header .brand svg { width: 26px; height: 26px; stroke: #fff; }
+
+        .header h1 {
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #0f172a;
+        }
+
+        .header .subline {
+            width: 36px;
+            height: 3px;
+            margin-top: 8px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .box {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .box-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .box-title::before {
+            content: "";
+            width: 4px;
+            height: 16px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, var(--primary), var(--accent));
+        }
+
+        h6 {
+            font-size: 12.5px;
+            font-weight: 400;
+            line-height: 1.7;
+            color: var(--warn-text);
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            border-radius: 10px;
+            padding: 11px 13px;
+            margin-bottom: 20px;
+        }
+
+        .field { margin-bottom: 15px; }
+
+        .field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            font-size: 14.5px;
+            color: var(--text);
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+        }
+
+        .field input::placeholder { color: #94a3b8; }
+
+        .field input:focus {
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+        }
+
+        .group { margin-bottom: 20px; }
+
+        .group:last-child { margin-bottom: 0; }
+
+        .group-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 11px;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+        }
+
+        .btn-wide { grid-column: 1 / -1; }
+
+        button {
+            min-height: 44px;
+            padding: 0 14px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.18s, background 0.18s, border-color 0.18s;
+        }
+
+        button:active { transform: translateY(1px); }
+
+        .btn-primary {
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            box-shadow: 0 7px 18px rgba(79, 70, 229, 0.24);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            box-shadow: 0 9px 22px rgba(79, 70, 229, 0.32);
+        }
+
+        .btn-soft {
+            color: var(--primary);
+            background: var(--primary-soft);
+            border-color: #c7d2fe;
+        }
+
+        .btn-soft:hover { background: #e0e7ff; border-color: #a5b4fc; }
+
+        .btn-success {
+            color: var(--success);
+            background: var(--success-soft);
+            border-color: #a7f3d0;
+        }
+
+        .btn-success:hover { background: #d1fae5; border-color: #6ee7b7; }
+
+        .btn-danger {
+            color: var(--danger);
+            background: var(--danger-soft);
+            border-color: #fecdd3;
+        }
+
+        .btn-danger:hover { background: #ffe4e6; border-color: #fda4af; }
+
+        .btn-logout {
+            color: var(--muted);
+            background: #f1f5f9;
+            border-color: var(--border);
+        }
+
+        .btn-logout:hover { color: var(--text); background: #e2e8f0; }
+
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .header h1 { font-size: 21px; }
+            .box { padding: 22px 18px; }
+        }
+    </style>
 </head>
 <body>
-    <h1>todolist可视化页面</h1>
-    <div class = "box" id="deal_todo">
-        <h6>注意：添加待办事项时，id不需要填写；选择、删除、修改待办事项时，title和content不需要填写</h6>
-        <input type="text" id="id" name="id" placeholder="待办事项id"><br><br>
-        <input type="text" id="title" name="title" placeholder="待办事项标题"><br><br>
-        <input type="text" id="content" name="content" placeholder="待办事项内容"><br><br>
-        <input type="text" id="new_title" name="new_title" placeholder="新标题(需要更新再填)"><br><br>
-        <input type="text" id="new_content" name="new_content" placeholder="新内容(需要更新再填)"><br><br>
-    </div>
+<div class="page">
+    <header class="header">
+        <div class="brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+        </div>
+        <div>
+            <h1>todolist可视化页面</h1>
+            <div class="subline"></div>
+        </div>
+    </header>
 
-     <div class="box" id="todo">
-         <button onclick="addTodo()">添加待办事项</button><br><br>
-         <button onclick="showTodos()">待办事项列表</button>
-         <button onclick="selectTodo()">查询待办事项</button><br><br>
-         <button onclick="updatetitle()">更新待办标题</button>
-         <button onclick="updatecontent()">更新待办内容</button>
-        <button onclick="finishTodo()">更改待办状态</button><br><br>
-        <button onclick="deleteTodo()">删除待办事项</button><br><br>
-        <button onclick="logout()">退出登录</button>
-    </div>
-</body>
+    <div class="layout">
+        <div class="box" id="deal_todo">
+            <div class="box-title">待办信息</div>
+            <h6>注意：添加待办事项时，id不需要填写；选择、删除、修改待办事项时，title和content不需要填写</h6>
+            <div class="group">
+                <div class="group-label">序号</div>
+                <div class="field">
+                    <label for="id">待办事项id</label>
+                    <input type="text" id="id" name="id" placeholder="待办事项id">
+                </div>
+            </div>
+            <div class="group">
+                <div class="group-label">新增内容</div>
+                <div class="field">
+                    <label for="title">待办事项标题</label>
+                    <input type="text" id="title" name="title" placeholder="待办事项标题">
+                </div>
+                <div class="field">
+                    <label for="content">待办事项内容</label>
+                    <input type="text" id="content" name="content" placeholder="待办事项内容">
+                </div>
+            </div>
+            <div class="group">
+                <div class="group-label">更新内容</div>
+                <div class="field">
+                    <label for="new_title">新标题(需要更新再填)</label>
+                    <input type="text" id="new_title" name="new_title" placeholder="新标题(需要更新再填)">
+                </div>
+                <div class="field">
+                    <label for="new_content">新内容(需要更新再填)</label>
+                    <input type="text" id="new_content" name="new_content" placeholder="新内容(需要更新再填)">
+                </div>
+            </div>
+        </div>
 
+        <div class="box" id="todo">
+            <div class="box-title">操作面板</div>
+            <div class="group">
+                <div class="group-label">查询</div>
+                <div class="btn-grid">
+                    <button type="button" class="btn-soft" onclick="showTodos()">待办事项列表</button>
+                    <button type="button" class="btn-soft" onclick="selectTodo()">查询待办事项</button>
+                </div>
+            </div>
+            <div class="group">
+                <div class="group-label">新增与修改</div>
+                <div class="btn-grid">
+                    <button type="button" class="btn-primary btn-wide" onclick="addTodo()">添加待办事项</button>
+                    <button type="button" class="btn-primary" onclick="updatetitle()">更新待办标题</button>
+                    <button type="button" class="btn-primary" onclick="updatecontent()">更新待办内容</button>
+                </div>
+            </div>
+            <div class="group">
+                <div class="group-label">状态与删除</div>
+                <div class="btn-grid">
+                    <button type="button" class="btn-success" onclick="finishTodo()">更改待办状态</button>
+                    <button type="button" class="btn-danger" onclick="deleteTodo()">删除待办事项</button>
+                </div>
+            </div>
+            <div class="group">
+                <div class="btn-grid">
+                    <button type="button" class="btn-logout btn-wide" onclick="logout()">退出登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>
-    window.onload = function() {
-    fetch(`/api/todo/list`)
-        .then(res => res.text())
-        .then(data => {
-            if (data.includes("未登录")) {
-                alert("请先登录！");
-                window.location.href = "/login.html"; // 踢回去
-            } 
+    function postJson(url, body) {
+        return fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
         });
-}
+    }
 
-function logout(){
-        fetch(`/api/logout`)
-        .then(response => response.text())
-        .then(data =>{
-            alert(data);
-            window.location.href = "/login.html";
-        })
+    window.onload = function() {
+        fetch('/api/todo/list', { method: 'POST' })
+            .then(res => res.text())
+            .then(data => {
+                if (data.includes("请登录后访问!")) {
+                    alert("请先登录！");
+                    window.location.href = "/login.html";
+                }
+            });
+    }
+
+    function logout(){
+        fetch('/api/logout', { method: 'POST' })
+            .then(response => response.text())
+            .then(data =>{
+                alert(data);
+                window.location.href = "/login.html";
+            })
     }
 
     function showTodos(){
-        fetch(`/api/todo/list`)
+        fetch('/api/todo/list', { method: 'POST' })
             .then(res => res.json())
             .then(data => {
-                // 用 JSON.stringify 把对象变成看得懂的文字，或者在控制台看
                 alert("查到的数据：" + JSON.stringify(data));
                 console.log("待办列表：", data);
             });
@@ -63,31 +392,26 @@ function logout(){
     function addTodo(){
         let title = document.getElementById('title').value;
         let content = document.getElementById('content').value;
-
-        fetch(`/api/todo/add?title=${title}&content=${content}`)
-            .then(response => response.text()) // 改成 .text()
-            .then(data => alert(data));        // 直接弹窗
+        postJson('/api/todo/add', { title, content })
+            .then(response => response.text())
+            .then(data => alert(data));
     }
 
-   function deleteTodo(){
+    function deleteTodo(){
         let id = document.getElementById('id').value;
-
-        fetch(`/api/todo/delete?id=${id}`)
-        .then(response => response.text())
-        .then(data => alert(data));
-   }
+        postJson('/api/todo/delete', { id: id ? Number(id) : null })
+            .then(response => response.text())
+            .then(data => alert(data));
+    }
 
     function selectTodo(){
         let id = document.getElementById('id').value;
-
-        fetch(`/api/todo/select?id=${id}`)
+        postJson('/api/todo/select', { id: id ? Number(id) : null })
             .then(response => response.json())
             .then(res => {
-                // 注意看这里：我们改成判断 res.msg
                 if (res && res.msg && res.msg.id) {
                     alert("查到待办：\n标题：" + res.msg.title + "\n内容：" + res.msg.content);
                 } else {
-                    // 如果是报错，通常全局异常拦截器也会把错误放在 msg 里
                     alert("查询失败：" + (res.msg || "越权或不存在！"));
                 }
             })
@@ -96,7 +420,7 @@ function logout(){
 
     function finishTodo(){
         let id = document.getElementById('id').value;
-        fetch(`/api/todo/finish?id=${id}`)
+        postJson('/api/todo/finish', { id: id ? Number(id) : null })
             .then(response => response.text())
             .then(data => alert(data))
     }
@@ -104,7 +428,7 @@ function logout(){
     function updatetitle(){
         let id = document.getElementById('id').value;
         let newTitle = document.getElementById('new_title').value;
-        fetch(`/api/todo/update/title?id=${id}&title=${newTitle}`)
+        postJson('/api/todo/update/title', { id: id ? Number(id) : null, title: newTitle })
             .then(response => response.text())
             .then(data => alert(data));
     }
@@ -112,10 +436,10 @@ function logout(){
     function updatecontent(){
         let id = document.getElementById('id').value;
         let newContent = document.getElementById("new_content").value;
-        fetch(`/api/todo/update/content?id=${id}&content=${newContent}`)
+        postJson('/api/todo/update/content', { id: id ? Number(id) : null, content: newContent })
             .then(response => response.text())
             .then(data => alert(data));
     }
 </script>
-
+</body>
 </html>
